@@ -37,15 +37,9 @@ DoSnap(SnapZone)
     {
         global delayBeforeCallSnapUI, delayBeforeGridTypeChoice, delayBeforeZoneIdChoice
 
-        ;snapPopUpCriteria := "ahk_class Notepad ahk_exe Notepad.exe"
-        ;snapPopUpCriteria := "PopupHost ahk_class Xaml_WindowedPopupClass ahk_exe explorer.exe"
-        ;snapPopUpCriteria := "ahk_class XamlExplorerHostIslandWindow ahk_exe explorer.exe"
-
         Sleep(delayBeforeCallSnapUI)
 
-        ; Release all modifier keys
-        ; Send("{Ctrl up}{Alt up}{Shift up}{LWin up}{RWin up}")
-
+        ; Clear all modifier keys in a logical down state
         Send("{Ctrl up}{LControl up}{RControl up}"
             . "{Alt up}{LAlt up}{RAlt up}"
             . "{Shift up}{LShift up}{RShift up}"
@@ -53,29 +47,6 @@ DoSnap(SnapZone)
 
         ; Open Snap Layouts (Win+Z)
         Send("{LWin down}z{LWin up}")
-
-        ; debugging
-        ;ListWindowsByClass("Xaml_WindowedPopupClass")
-
-        /* ; ----- wait for the Snap UI popup to appear (or timeout)
-        ; how often to poll for presence of the Snap UI popup
-        ;pollInterval := 40
-        
-        start := A_TickCount
-        while (A_TickCount - start < delayBeforeGridTypeChoice)
-        {
-            if WinExist(snapPopUpCriteria)
-                break
-            Sleep(pollInterval)
-        }
-        
-        if !WinExist(snapPopUpCriteria)
-        {
-            OutputDebug("Snap UI didn't appear")
-            ;TrayTip("Snap UI didn't appear", "Please check if Snap Layouts is enabled in Settings > System > Multitasking", 5)
-            ; return ; UI didn't appear, abort
-        }
-        */
 
         Sleep(delayBeforeGridTypeChoice)
 
@@ -115,21 +86,3 @@ DoSnap(SnapZone)
 
     return
 }
-
-/*
-; debug helper function to list all windows of a specific class
-ListWindowsByClass(targetClass)
-{
-    ;DetectHiddenWindows true
-
-    idList := WinGetList()
-    for id in idList
-    {
-        class := WinGetClass(id)
-        title := WinGetTitle(id)
-        exe := WinGetProcessName(id)
-        if (class = targetClass)
-            MsgBox("Found: " title " | " class " | " exe)
-    }
-}
-*/
