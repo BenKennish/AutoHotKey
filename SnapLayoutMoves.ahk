@@ -9,9 +9,9 @@
 TraySetIcon("shell32.dll", 162)
 
 ; set the delays (milliseconds) between keycombos for the Snap UI
-delayBeforeCallSnapUI := 500      ; time to wait (ms) before sending WinKey+Z
-delayBeforeGridTypeChoice := 500  ; time to wait (ms) for Snap WinKey+Z popup to appear before pressing 9
-delayBeforeZoneIdChoice := 250    ; time to wait (ms) after pressing 9 before selecting the Snap Zone (1/2/3)
+delayBeforeCallSnapUI := 250      ; time to wait (ms) before sending WinKey+Z
+delayBeforeGridTypeChoice := 1000  ; time to wait (ms) for Snap WinKey+Z popup to appear before pressing 9
+delayBeforeZoneIdChoice := 250   ; time to wait (ms) after pressing 9 before selecting the Snap Zone (1/2/3)
 
 ^!Left::
 {
@@ -41,11 +41,17 @@ DoSnap(SnapZone)
         ;snapPopUpCriteria := "PopupHost ahk_class Xaml_WindowedPopupClass ahk_exe explorer.exe"
         ;snapPopUpCriteria := "ahk_class XamlExplorerHostIslandWindow ahk_exe explorer.exe"
 
-        ; 'Unpress' modifier keys
-        ;Send("{Ctrl up}{Alt up}{Shift up}{LWin up}{RWin up}")
+        Sleep(delayBeforeCallSnapUI)
+
+        ; Release all modifier keys
+        ; Send("{Ctrl up}{Alt up}{Shift up}{LWin up}{RWin up}")
+
+        Send("{Ctrl up}{LControl up}{RControl up}"
+            . "{Alt up}{LAlt up}{RAlt up}"
+            . "{Shift up}{LShift up}{RShift up}"
+            . "{LWin up}{RWin up}")
 
         ; Open Snap Layouts (Win+Z)
-        Sleep(delayBeforeCallSnapUI)
         Send("{LWin down}z{LWin up}")
 
         ; debugging
