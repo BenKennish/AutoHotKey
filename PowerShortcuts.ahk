@@ -1,4 +1,5 @@
 #Requires AutoHotkey v2.0
+#SingleInstance Force
 
 ; good night icon
 TraySetIcon("shell32.dll", 26)
