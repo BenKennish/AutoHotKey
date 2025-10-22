@@ -1,4 +1,10 @@
 ﻿#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+;SendMode("Play")
+;SetKeyDelay(50, 50)       ; 50 ms between keys, 50 ms hold (applies for Play/Event)
+; https://www.autohotkey.com/docs/v2/lib/SetKeyDelay.htm says..
+; "SetKeyDelay is not obeyed by SendInput; there is no delay between keystrokes in that mode. This same is true for Send when SendMode Input is in effect."
 
 ; Defines some shotcuts to Windows 11's Snap Layout zones
 ;
@@ -9,35 +15,46 @@
 TraySetIcon("shell32.dll", 162)
 
 ; set the delays (milliseconds) between keycombos for the Snap UI
-delayBeforeCallSnapUI := 250      ; time to wait (ms) before sending WinKey+Z
-delayBeforeGridTypeChoice := 1000  ; time to wait (ms) for Snap WinKey+Z popup to appear before pressing 9
-delayBeforeZoneIdChoice := 250   ; time to wait (ms) after pressing 9 before selecting the Snap Zone (1/2/3)
+delayBeforeCallSnapUI := 150      ; time to wait (ms) before sending WinKey+Z   WAS 250
+delayBeforeGridTypeChoice := 180  ; time to wait (ms) for Snap WinKey+Z popup to appear before pressing 9  WAS 1250
+delayBeforeZoneIdChoice := 120    ; time to wait (ms) after pressing 9 before selecting the Snap Zone (1/2/3)  WAS 250
 
+; =======================
+ShowComplete(message, durationMs := 1250)
+{
+    ToolTip message, 60, 20
+    ; one-shot timer to clear it
+    SetTimer ToolTip, -durationMs
+}
+
+
+; =======================
 ^!Left::
 {
     DoSnap(1)
     return
 }
 
+; =======================
 ^!Down::
 {
     DoSnap(2)
     return
 }
 
+; =======================
 ^!Right::
 {
     DoSnap(3)
     return
 }
 
+; =======================
 DoSnap(SnapZone)
 {
     try
-    {
+    {    
         global delayBeforeCallSnapUI, delayBeforeGridTypeChoice, delayBeforeZoneIdChoice
-
-        Sleep(delayBeforeCallSnapUI)
 
         ; Clear all modifier keys in a logical down state
         Send("{Ctrl up}{LControl up}{RControl up}"
@@ -45,9 +62,17 @@ DoSnap(SnapZone)
             . "{Shift up}{LShift up}{RShift up}"
             . "{LWin up}{RWin up}")
 
-        ; Open Snap Layouts (Win+Z)
-        Send("{LWin down}z{LWin up}")
+        Sleep(delayBeforeCallSnapUI)
 
+        ; Open Snap Layouts (Win+Z)
+        
+        Send("{LWin down}")
+        Sleep(80)  ; "80 ms is roughly the minimum time Windows reliably sees a held key + new key combination."
+        Send("z")
+
+        Sleep(200)  ; "Z triggers the Snap Layout UI modal. Windows takes a little time (~150–250 ms) to render the grid of layouts."
+        Send("{LWin up}")
+        
         Sleep(delayBeforeGridTypeChoice)
 
         ; Choose the 3-column 1:2:1 layout option (9)
@@ -69,6 +94,8 @@ DoSnap(SnapZone)
             Send("3")
         }
 
+        Sleep(50)
+
         ; if "When I snap a window, suggest what I can snap next to it" is checked
         ; we need to press Esc to dismiss the suggestion selection
         ;
@@ -76,12 +103,31 @@ DoSnap(SnapZone)
         ; as issuing an Esc would send that to the moved window
         ;
         ;Send("{Esc}")
+
     }
     finally
     {
         ; Ensure modifiers aren't stuck
         ; runs even on error
-        ;Send("{Ctrl up}{Alt up}{Shift up}{LWin up}{RWin up}")
+        Sleep(50)  ; "tiny pause to ensure the system sees all keys released, especially if an exception occurred."
+
+        Send("{Ctrl up}{LControl up}{RControl up}"
+            . "{Alt up}{LAlt up}{RAlt up}"
+            . "{Shift up}{LShift up}{RShift up}"
+            . "{LWin up}{RWin up}")
+
+        ShowComplete("Snap Move Completed")
+
+        ; Play the default Windows sound
+        ;DllCall("user32\MessageBeep", "UInt", 0)
+
+        ; Flags: SND_ALIAS (0x00010000) | SND_ASYNC (0x0001)
+        ; PlaySoundW(alias, NULL, flags)
+        ;
+        DllCall("winmm\PlaySoundW", "WStr", "MessageNudge", "Ptr", 0, "UInt", 0x00010001)
+        ;
+        ; other aliases in addition to MessageNudge can be found by running this:
+        ; Get-ChildItem 'HKCU:\AppEvents\Schemes\Apps' -Recurse | Select-Object -ExpandProperty Name | Sort-Object -Unique
     }
 
     return
