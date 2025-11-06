@@ -82,7 +82,7 @@ Toast(message, ms := 700)
     {
         try
         {
-            RunWait("rundll32.exe powrprof.dll,SetSuspendState 0,1,0")
+            RunWait("rundll32.exe powrprof.dll,SetSuspendState 0,0,0")
             ;Toast("Sleep (fallback) requested")
             ;Log("rundll32 fallback invoked")
         }
@@ -95,7 +95,44 @@ Toast(message, ms := 700)
     return
 }
 
-; --- 3) Perform Print Screen ---
+; --- 3) Send computer into hibernation ---
+^!h::
+{
+    ;Log("Hotkey: Ctrl+Alt+H -> hibernate requested")
+    ; Try native API first
+    succeeded := false
+
+    try
+    {
+        ; SetSuspendState(hibernate, forceCritical, disableWakeEvent)
+        ; Use 1,0,0 to request hibernation
+        DllCall("PowrProf\SetSuspendState", "Int", 1, "Int", 0, "Int", 0)
+        succeeded := true
+    }
+    catch
+    {
+        ;Log("SetSuspendState failed") ; . ErrorLevel)
+    }
+
+    ; Fallback (can behave slightly differently on some Windows builds)
+    if (!succeeded)
+    {
+        try
+        {
+            RunWait("rundll32.exe powrprof.dll,SetSuspendState 1,0,0")
+            ;Toast("Sleep (fallback) requested")
+            ;Log("rundll32 fallback invoked")
+        }
+        catch
+        {
+            ;Toast("Sleep failed")
+            ;Log("rundll32 fallback failed")
+        }
+    }
+    return
+}
+
+; --- 4) Perform Print Screen ---
 ^!p::
 {
     ;Log("Hotkey: Ctrl+Alt+P -> PrintScreen")
