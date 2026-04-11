@@ -15,9 +15,9 @@
 TraySetIcon("shell32.dll", 162)
 
 ; set the delays (milliseconds) between keycombos for the Snap UI
-delayBeforeCallSnapUI := 150      ; time to wait (ms) before sending WinKey+Z   WAS 250
-delayBeforeGridTypeChoice := 400  ; time to wait (ms) for Snap WinKey+Z popup to appear before pressing 9  WAS 1250, 180, 250, 350, 400
-delayBeforeZoneIdChoice := 150    ; time to wait (ms) after pressing 9 before selecting the Snap Zone (1/2/3)  WAS 250
+delayBeforeCallSnapUI := 250      ; time to wait (ms) before sending WinKey+Z   WAS 250
+delayBeforeGridTypeChoice := 500  ; time to wait (ms) for Snap WinKey+Z popup to appear before pressing 9  WAS 1250, 180, 250, 350, 400
+delayBeforeZoneIdChoice := 250    ; time to wait (ms) after pressing 9 before selecting the Snap Zone (1/2/3)
 
 ; =======================
 ShowComplete(message, durationMs := 1250)
