@@ -29,31 +29,37 @@ ShowComplete(message, durationMs := 1250)
 
 
 ; =======================
-^!Left::
+^!Left:: ; Ctrl-Alt-Left  (can't use Ctrl-Win-Left as this is for switching virtual desktops)
+^#End::  ; Ctrl-Win-End
 {
     DoSnap(1)
     return
 }
 
+
 ; =======================
-^!Down::
+^!Down::      ; Ctrl-Alt-Down
+^#NumpadDiv:: ; Ctrl-Win-NumDiv
 {
     DoSnap(2)
     return
 }
 
+
 ; =======================
-^!Right::
+^!Right::  ; Ctrl-Alt-Right  (can't use Ctrl-Win-Right as this is for switching virtual desktops)
+^#Home::   ; Ctrl-Win-Home
 {
     DoSnap(3)
     return
 }
 
+
 ; =======================
 DoSnap(SnapZone)
 {
     try
-    {    
+    {
         global delayBeforeCallSnapUI, delayBeforeGridTypeChoice, delayBeforeZoneIdChoice
 
         ; Clear all modifier keys in a logical down state
@@ -65,14 +71,14 @@ DoSnap(SnapZone)
         Sleep(delayBeforeCallSnapUI)
 
         ; Open Snap Layouts (Win+Z)
-        
+
         Send("{LWin down}")
         Sleep(80)  ; "80 ms is roughly the minimum time Windows reliably sees a held key + new key combination."
         Send("z")
 
         Sleep(200)  ; "Z triggers the Snap Layout UI modal. Windows takes a little time (~150–250 ms) to render the grid of layouts."
         Send("{LWin up}")
-        
+
         Sleep(delayBeforeGridTypeChoice)
 
         ; Choose the 3-column 1:2:1 layout option (9)
@@ -80,7 +86,7 @@ DoSnap(SnapZone)
 
         Sleep(delayBeforeZoneIdChoice)
 
-        ; Choose the zone (1=left,2=center,3=right)
+        ; Choose the zone (1=left, 2=center, 3=right)
         if (SnapZone = 1)
         {
             Send("1")
@@ -116,7 +122,7 @@ DoSnap(SnapZone)
             . "{Shift up}{LShift up}{RShift up}"
             . "{LWin up}{RWin up}")
 
-        ShowComplete("Snap Move Completed")
+        ;;ShowComplete("Snap Move Completed")
 
         ; Play the default Windows sound
         ;DllCall("user32\MessageBeep", "UInt", 0)
