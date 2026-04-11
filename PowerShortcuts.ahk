@@ -22,7 +22,7 @@ Toast(message, ms := 700)
 }
 */
 
-; --- Suggested hotkeys (feel free to change) ---
+; --- Hotkeys ---
 ; Ctrl+Alt+D  -> display off
 ; Ctrl+Alt+S  -> sleep
 ; Ctrl+Alt+P  -> Print Screen
@@ -36,8 +36,16 @@ Toast(message, ms := 700)
     HWND_BROADCAST := 0xFFFF
     WM_SYSCOMMAND := 0x0112
     SC_MONITORPOWER := 0xF170
+
     ; lParam: 2 = power off, 1 = low power, -1 = on
     ; Use PostMessage so the call returns immediately
+
+
+    ToolTip "Turning off display..."
+    SetTimer ToolTip, -1500
+    Sleep(1000)
+
+
     try
     {
         DllCall("PostMessageW"
@@ -62,6 +70,10 @@ Toast(message, ms := 700)
     ;Log("Hotkey: Ctrl+Alt+S -> sleep requested")
     ; Try native API first
     succeeded := false
+
+    ToolTip "Sleeping..."
+    SetTimer ToolTip, -1500
+    Sleep(1000)
 
     try
     {
