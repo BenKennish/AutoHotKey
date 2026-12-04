@@ -20,22 +20,12 @@ delayBeforeGridTypeChoice := 500  ; time to wait (ms) for Snap WinKey+Z popup to
 delayBeforeZoneIdChoice := 250    ; time to wait (ms) after pressing 9 before selecting the Snap Zone (1/2/3)
 
 ; =======================
-ShowComplete(message, durationMs := 1250)
-{
-    ToolTip message, 60, 20
-    ; one-shot timer to clear it
-    SetTimer ToolTip, -durationMs
-}
-
-
-; =======================
 ^!Left:: ; Ctrl-Alt-Left  (can't use Ctrl-Win-Left as this is for switching virtual desktops)
 ^#End::  ; Ctrl-Win-End
 {
     DoSnap(1)
     return
 }
-
 
 ; =======================
 ^!Down::      ; Ctrl-Alt-Down
@@ -45,7 +35,6 @@ ShowComplete(message, durationMs := 1250)
     return
 }
 
-
 ; =======================
 ^!Right::  ; Ctrl-Alt-Right  (can't use Ctrl-Win-Right as this is for switching virtual desktops)
 ^#Home::   ; Ctrl-Win-Home
@@ -53,7 +42,6 @@ ShowComplete(message, durationMs := 1250)
     DoSnap(3)
     return
 }
-
 
 ; =======================
 DoSnap(SnapZone)
@@ -122,8 +110,6 @@ DoSnap(SnapZone)
             . "{Shift up}{LShift up}{RShift up}"
             . "{LWin up}{RWin up}")
 
-        ;;ShowComplete("Snap Move Completed")
-
         ; Play the default Windows sound
         ;DllCall("user32\MessageBeep", "UInt", 0)
 
@@ -136,5 +122,4 @@ DoSnap(SnapZone)
         ; Get-ChildItem 'HKCU:\AppEvents\Schemes\Apps' -Recurse | Select-Object -ExpandProperty Name | Sort-Object -Unique
     }
 
-    return
 }
